@@ -59,7 +59,7 @@ except ImportError:
         _fetch_transcript = None
         _TriageSchemaError = None
 
-VERSION = "0.3.32"
+VERSION = "0.3.33"
 
 
 def parse_evidence_attribution(evidence: str) -> dict:
@@ -634,7 +634,21 @@ class Store:
         # busy_timeout BEFORE journal_mode: the WAL pragma itself can
         # hit a lock when many Store() instances open at once.
         self._db.execute("PRAGMA busy_timeout=10000")
-        self._db.execute("PRAGMA journal_mode=WAL")
+        # journal_mode transition needs an exclusive lock and
+        # busy_timeout does not cover it when sibling connections
+        # are open: skip if already WAL, else retry briefly.
+        # (Proven by public CI: concurrent Store() init on a fresh
+        # DB died with "database is locked" at this pragma.)
+        for _attempt in range(100):
+            try:
+                mode = self._db.execute("PRAGMA journal_mode").fetchone()[0]
+                if str(mode).lower() != "wal":
+                    self._db.execute("PRAGMA journal_mode=WAL")
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc):
+                    raise
+                time.sleep(0.05)
         self._init_db()
 
     # -- db schema ---------------------------------------------------------

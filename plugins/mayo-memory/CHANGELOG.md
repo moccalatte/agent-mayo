@@ -3,6 +3,13 @@
 Earlier development history is summarised here by version; detailed
 internal build notes are not part of this public snapshot.
 
+## 0.3.33 — 2026-12-14
+
+- Store init: WAL journal-mode transition now skips when already
+  WAL and retries on lock. Concurrent Store() instances on a fresh
+  DB could die with "database is locked" at the pragma (busy_timeout
+  does not cover journal-mode transitions); public CI proved it.
+
 ## 0.3.32 — 2026-12-14
 
 - English sweep: default text (comments, docstrings, guidance, user-facing strings) is now English; runtime still follows the user's language. No behaviour change.

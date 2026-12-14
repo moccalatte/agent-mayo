@@ -5,10 +5,17 @@ file is the set-level record: what changed for someone installing or
 upgrading the whole set, and which Hermes version it was tested
 against.
 
+## v0.1.4 — concurrent-init lock fix (mayo-memory 0.3.33)
+
+- Public CI proved concurrent Store() init on a fresh DB could die
+  at `PRAGMA journal_mode=WAL` with "database is locked"
+  (busy_timeout does not cover journal-mode transitions). Init now
+  skips when already WAL and retries briefly on lock.
+
 ## v0.1.3 — format fix
 
-- Ruff-format the PyYAML skip print. All CI jobs green with this
-  release: lint + repo gate, tests on Python 3.11 + 3.12, secrets.
+- Ruff-format the PyYAML skip print (lint + repo gate green;
+  the tag run then exposed the lock race fixed in v0.1.4).
 
 ## v0.1.2 — lint fix
 

@@ -1,6 +1,6 @@
 # mayo-memory
 
-**Version:** 0.3.32
+**Version:** 0.3.33
 
 A deterministic claim store for the Mayo agent, backed by a plain
 Markdown vault (Obsidian-compatible). The vault is the source of truth;

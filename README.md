@@ -389,7 +389,7 @@ Every tool call the agent makes passes mayo-observe's policy:
 |---|---|---|---|
 | Harness core | `mayo-core` 0.3.1 | 6 | Phase state machine (IDLE→COLLECT→PLAN→EXECUTE→VERIFY→REPORT), per-session state store, two-line context injection, cross-session resume, proactive metrics |
 | A — Execution | `mayo-executor` 0.1.29 | 14 | Durable tasks on top of the built-in goal machine: intake gate, checkpoints, evidence-based completion contract, watchdog, loop breaker, grant requests |
-| B — Memory + dreaming | `mayo-memory` 0.3.32 | 11 | Atomic claim store over a Markdown vault: deterministic ADD/SUPERSEDE/MERGE/NOOP/REVISE, FTS5 recall with zero model calls, deterministic dreaming proposals, audit hash-chain |
+| B — Memory + dreaming | `mayo-memory` 0.3.33 | 11 | Atomic claim store over a Markdown vault: deterministic ADD/SUPERSEDE/MERGE/NOOP/REVISE, FTS5 recall with zero model calls, deterministic dreaming proposals, audit hash-chain |
 | C — Routing + curation | `mayo-routing` 0.1.4 | 8 | Deterministic skill routing (matrix + name/tag/description scoring) and a session-evidence curator with guarded apply — never auto-apply |
 | D — Consensus | `mayo-council` 0.2.6 | 3 | On-demand three-role council + deterministic external verifier; APPROVE/REVISE/REJECT verdicts in a hash-chained ledger |
 | E — Data | `mayo-data` 0.2.4 | 9 | Verbatim corpus, mining pipeline (collect → synthesize → store → recall), resumable profile-scrape planning |

@@ -285,7 +285,7 @@ def main():
         str(out.get("db")),
     )
     check("C3 DB file created in the profile dir", live_db.is_file())
-    check("C3 version 0.3.32", out.get("version") == "0.3.32", str(out.get("version")))
+    check("C3 version 0.3.33", out.get("version") == "0.3.33", str(out.get("version")))
 
     # --- remember -> recall through the adapter ---
     buf = io.StringIO()
@@ -344,7 +344,7 @@ def main():
         out.get("db") == str(db2),
         str(out.get("db")),
     )
-    check("C5 script version same 0.3.32", out.get("version") == "0.3.32")
+    check("C5 script version same 0.3.33", out.get("version") == "0.3.33")
 
     print(f"\n== {PASS} passed, {FAIL} failed ==")
     return 0 if FAIL == 0 else 1
