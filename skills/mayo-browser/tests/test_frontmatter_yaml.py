@@ -33,8 +33,10 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:
-    print("SKIPPED: PyYAML not installed (CI installs it; "
-          "frontmatter YAML validity NOT verified here)")
+    print(
+        "SKIPPED: PyYAML not installed (CI installs it; "
+        "frontmatter YAML validity NOT verified here)"
+    )
     raise SystemExit(0) from None
 
 SKILLS_DIR = Path(__file__).resolve().parent.parent.parent

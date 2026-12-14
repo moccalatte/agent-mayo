@@ -5,11 +5,14 @@ file is the set-level record: what changed for someone installing or
 upgrading the whole set, and which Hermes version it was tested
 against.
 
+## v0.1.3 — format fix
+
+- Ruff-format the PyYAML skip print. All CI jobs green with this
+  release: lint + repo gate, tests on Python 3.11 + 3.12, secrets.
+
 ## v0.1.2 — lint fix
 
 - Ruff B904 in the new PyYAML skip path (`raise ... from None`).
-  With this, all CI jobs are green: lint, tests on Python
-  3.11 + 3.12, secrets scan.
 
 ## v0.1.1 — CI fix
 
