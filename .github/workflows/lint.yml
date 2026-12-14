@@ -1,0 +1,129 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff + pre-commit
+        run: pip install ruff==0.17.6 pre-commit==4.3.0
+      - name: Ruff check + format (ruff.toml)
+        run: |
+          ruff check --config ruff.toml .
+          ruff format --config ruff.toml --check .
+      # Run the repo gate through pre-commit so the committed
+      # .pre-commit-config.yaml is proven to parse and its local
+      # hook to work, not just installed and ignored.
+      - name: Repo gate via pre-commit (README/manifest/docs drift)
+        run: pre-commit run repo-gate --all-files
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # ruff.toml targets py311; the tested host runs 3.12+.
+        # Both must pass, so a 3.12-only idiom cannot sneak in.
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run standalone test suites (stdlib only, no Hermes)
+        run: |
+          fail=0
+          : > /tmp/skips.txt
+          for f in plugins/*/tests/test_*.py skills/*/tests/test_*.py \
+                   agent-hooks/tests/test_*.py scripts/tests/test_*.py; do
+            if ! python3 "$f" > /tmp/test-out.txt 2>&1; then
+              echo "FAIL $f"
+              echo "::group::Full output of $f (last 200 lines)"
+              tail -200 /tmp/test-out.txt
+              echo "::endgroup::"
+              fail=1
+            fi
+            # Surface every skip explicitly: a skip is NOT a pass and
+            # must never hide inside a green job.
+            if grep -qiE 'SKIPPED|skipped=' /tmp/test-out.txt; then
+              echo "$f:" >> /tmp/skips.txt
+              grep -iE 'SKIPPED|skipped=' /tmp/test-out.txt >> /tmp/skips.txt
+            fi
+          done
+          if [ -s /tmp/skips.txt ]; then
+            {
+              echo "## Skipped checks — NOT passes"
+              echo ""
+              echo "These checks did not run in CI. Green here does not"
+              echo "verify them; see the hermes-coupling-detector job and"
+              echo "the skip reasons below."
+              echo ""
+              echo '```'
+              cat /tmp/skips.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Some checks SKIPPED in CI (not passes) — see job summary"
+            cat /tmp/skips.txt
+          fi
+          exit $fail
+
+  # Tripwire for the private hermes_cli.goals coupling (mayo-executor).
+  # CI has no Hermes installed, so with REQUIRE=1 this step FAILS by
+  # design and is labelled not-a-pass: the coupling is unverified in
+  # CI and must be verified on the host after every Hermes upgrade
+  # (MAYO_DETECTOR_REQUIRE_HERMES=1 there, where a skip is a failure).
+  # continue-on-error keeps the workflow usable while the failed step
+  # + summary stay visible; it does not turn the skip into a pass.
+  hermes-coupling-detector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Detector with REQUIRE=1 (expected to fail without Hermes)
+        continue-on-error: true
+        env:
+          MAYO_DETECTOR_REQUIRE_HERMES: "1"
+        run: |
+          python3 plugins/mayo-executor/tests/test_goal_backend_detector.py
+      - name: Label the result honestly
+        if: always()
+        run: |
+          {
+            echo "## Hermes coupling detector — NOT VERIFIED IN CI"
+            echo ""
+            echo "Hermes is not installed in CI, so the private"
+            echo "hermes_cli.goals tripwire cannot pass here; the"
+            echo "REQUIRE=1 step above fails on purpose. This is a"
+            echo "SKIP, not a pass. Verify on the host after every"
+            echo "Hermes upgrade:"
+            echo ""
+            echo '```'
+            echo "MAYO_DETECTOR_REQUIRE_HERMES=1 \\"
+            echo "MAYO_DETECTOR_HERMES_PATH=~/.hermes/hermes-agent \\"
+            echo "python3 plugins/mayo-executor/tests/test_goal_backend_detector.py"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Hermes coupling detector NOT verified in CI (skip, not a pass)"
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

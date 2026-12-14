@@ -1,0 +1,33 @@
+name: mayo-routing
+version: "0.1.4"
+manifest_version: 2
+api_version: 1
+license: MIT
+description: >-
+  Deterministic skill routing plus a session-evidence curator in one plugin: topic
+  matrix with name/tag/description scoring, topic-change dedupe and a JSONL audit,
+  and a curator that mines session evidence into a review queue with deterministic
+  update variants and a guarded apply. No auto-apply.
+author: "Mayo contributors"
+provides_tools:
+  - router_route
+  - router_audit_tail
+  - routing_status
+  - curator_mine
+  - curator_list
+  - curator_variants
+  - curator_apply
+  - curator_rollback
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call
+config_schema:
+  modules.curator: {type: bool, default: true,
+     description: "Session-evidence curator: evidence hook, review queue, and
+     guarded apply."}
+  mining.repeat_prompt_min: {type: int, default: 3,
+     description: "How many times the same user prompt must repeat to become a
+     replay_benchmark candidate."}
+  mining.deny_cluster_min: {type: int, default: 3,
+     description: "How many times a tool must be denied to become a skill_update
+     candidate."}

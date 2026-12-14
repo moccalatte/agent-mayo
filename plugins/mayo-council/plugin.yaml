@@ -1,0 +1,50 @@
+name: mayo-council
+version: "0.2.6"
+manifest_version: 2
+api_version: 1
+license: MIT
+description: >-
+  On-demand consensus before an insight is stored, acted on, or presented as a
+  curation judgement: three roles plus a deterministic external evidence verifier
+  and a memory cross-check, with an independent model fork, producing an
+  APPROVE/REVISE/REJECT verdict recorded in a hash-chained JSONL ledger.
+author: "Mayo contributors"
+capabilities:
+  - llm.session_fork
+provides_tools:
+  - council_review
+  - council_verdict
+  - council_status
+provides_hooks:
+  - post_llm_call
+  - pre_llm_call
+config_schema:
+  modules.council: {type: bool, default: true,
+     description: "Master on/off switch. OFF = council_review refuses fail-loud
+     instead of silently passing."}
+  modules.verifier: {type: bool, default: true,
+     description: "Deterministic evidence gate (quote/URL/date/attribution). OFF =
+     evidence is not checked, the verdict is capped at REVISE, and that is recorded
+     in the ledger."}
+  modules.ledger: {type: bool, default: true,
+     description: "Record verdicts in the hash-chained ledger. OFF = verdicts are
+     still returned but NOT recorded (flagged in the result)."}
+  modules.fork: {type: bool, default: true,
+     description: "Independent model fork per claim (post_llm_call +
+     llm.session_fork). OFF = the deterministic verdict is final, with no fork."}
+  quorum: {type: int, default: 2,
+     description: "Minimum approving votes from the 3 roles for APPROVE (1-3)."}
+  require_evidence: {type: bool, default: true,
+     description: "No quote and no URL = automatic REJECT (claim without
+     evidence)."}
+  vault_check: {type: bool, default: true,
+     description: "Duplicate cross-check against stored memory via memory_recall
+     (fail-soft when dispatch is unavailable)."}
+  fork_max_iterations: {type: int, default: 3,
+     description: "Maximum fork loop iterations (1-16)."}
+  fork_input_budget: {type: int, default: 6000,
+     description: "Fork input token budget (can only lower the review limit)."}
+  fork_timeout_seconds: {type: int, default: 120,
+     description: "Fork runtime limit in seconds (max 1800)."}
+  fork_wait_seconds: {type: int, default: 150,
+     description: "How long the post_llm_call hook waits for the fork, in seconds."}

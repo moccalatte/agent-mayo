@@ -1,0 +1,41 @@
+# Ruff lint + format. Deliberately minimal (line-length 88, double
+# quotes), modelled on Hermes' own ruff.toml without copying its
+# hundreds of rules. build/ is excluded: internal work notes and
+# one-off scripts, not product code.
+
+line-length = 88
+indent-width = 4
+target-version = "py311"
+
+# Must stay above any [table] header: TOML binds keys to the most
+# recent table otherwise.
+exclude = [
+  ".git",
+  "build",
+  # Vendored corpus v2 schema: kept byte-identical to its original
+  # (plugins/mayo-data/schema/README.md), not reformatted.
+  "plugins/mayo-data/schema",
+  "__pycache__",
+  ".venv",
+  "venv",
+]
+
+[lint]
+select = [
+  "E",   # pycodestyle errors
+  "F",   # pyflakes
+  "W",   # pycodestyle warnings
+  "B",   # flake8-bugbear
+  "SIM", # flake8-simplify
+]
+# SIM108 (ternary) is too noisy for this codebase's style.
+ignore = ["SIM108"]
+
+# Complexity rules (C901/PLR0911/...) are intentionally not selected:
+# large store modules are a known, accepted shape here, and code should
+# not be contorted just to pass lint.
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

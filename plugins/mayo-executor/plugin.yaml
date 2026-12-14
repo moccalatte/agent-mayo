@@ -1,0 +1,56 @@
+name: mayo-executor
+version: 0.1.29
+manifest_version: 2
+api_version: 1
+license: MIT
+description: "Execution engine for Mayo — auto-goal trigger on top of the built-in goal machine, evidence-based watchdog, and durable plugin-owned state (SQLite). One plugin, three independently toggleable modules."
+provides_tools:
+  - mayo_task_start
+  - mayo_task_checkpoint
+  - mayo_task_status
+  - mayo_task_abandon
+  - mayo_task_pause
+  - mayo_task_summary_check
+  - mayo_task_complete
+  - mayo_task_handoff
+  - mayo_task_handoff_ack
+  - mayo_task_adopt
+  - mayo_watchdog_check
+  - mayo_gates_check
+  - mayo_grant_request
+  - mayo_grant_resolve
+provides_hooks:
+  - pre_llm_call
+  - pre_tool_call
+  - post_tool_call
+  - post_llm_call
+  - pre_verify
+  - on_session_start
+requires_plugins:
+  - id: mayo-observe
+    version_range: ">=0.3.0,<0.4.0"
+config_schema:
+  modules.goal: {type: bool, default: true, description: "Auto-goal trigger module (task intake gate + completion contract + gates)."}
+  modules.watchdog: {type: bool, default: true, description: "Evidence-based watchdog module (stall detection, dead man's switch, circuit breaker, ledger)."}
+  modules.state: {type: bool, default: true, description: "Durable state module (plugin SQLite: task graph, checkpoints, dedup, handoffs)."}
+  goal.max_turns: {type: int, default: 20, description: "Turn budget handed to the built-in goal machine (Hermes default is 20)."}
+  goal.min_task_chars: {type: int, default: 500, description: "Incoming message length at/above which the intake gate treats it as a possibly multi-step task."}
+  watchdog.soft_after_stale: {type: int, default: 2, description: "Stale watchdog evaluations before soft escalation (diagnosis)."}
+  watchdog.hard_after_stale: {type: int, default: 4, description: "Stale watchdog evaluations before hard escalation (pause goal, flag human)."}
+  watchdog.deadman_seconds: {type: int, default: 1800, description: "Seconds without new evidence before the dead man's switch trips."}
+  watchdog.breaker_after_identical_failures: {type: int, default: 3, description: "Consecutive identical tool-call failures before the circuit breaker trips."}
+  handoff.ttl_seconds: {type: int, default: 1800, description: "Seconds an unacknowledged handoff may sit before it is flagged Unknown State."}
+  gates.require_f3: {type: bool, default: true, description: "Persistence stays gated until the approval-policy plugin (mayo-observe) is active. Do not turn off in production."}
+  gates.f3_test_override: {type: bool, default: false, description: "TEST ONLY: allow persistence without mayo-observe. Every ledger entry written under this override is tagged F3-OVERRIDE."}
+  lessons.enabled: {type: bool, default: true, description: "Pre-task lesson lookup (session search + lessons from mayo-observe, injected into mayo_task_start) and post-task lesson recording (failure auto, success pending review). Fail-soft when mayo-observe is unavailable."}
+  evidence.min_content_chars: {type: int, default: 20, description: "Minimum non-whitespace characters in an evidence file for its content to count as substantive."}
+  confirm_token.ttl_seconds: {type: int, default: 600, description: "Lifetime in seconds of a one-time cross-session abandon confirmation token."}
+  loopbreak.enabled: {type: bool, default: true, description: "Stop repeating deterministically blocked tool calls — session-scoped, works with no active task. Off = the old task-gated breaker only."}
+  loopbreak.after_identical_blocks: {type: int, default: 3, description: "Consecutive identical blocked calls before the exact call is refused."}
+  loopbreak.after_tool_blocks: {type: int, default: 10, description: "Blocked calls of the same tool (any args) before the whole tool is refused for the session."}
+  loopbreak.session_budget: {type: int, default: 50, description: "Total blocked calls in a session before the hard-stop injection fires on every turn."}
+  autostart.enabled: {type: bool, default: true, description: "Auto-start a task when a turn with no active task carries a vague instruction to do something. Off = advisory protocol block only."}
+  autostart.min_length: {type: int, default: 60, description: "Single-marker length bar (chars) for the vague-task detector."}
+  grantstall.enabled: {type: bool, default: true, description: "Record blocked ask-tier calls as grant requests + inject 'do not wait silently'. Off = blocks are only counted by the loop-breaker."}
+  d32.enabled: {type: bool, default: true, description: "Ground task turns with today's date (WIB) and CONTINUE once on a dateless date-relevant answer. Off = no date grounding or enforcement."}
+  workspace.path: {type: str, default: "", description: "Explicit Mayo workspace directory (evidence files, relative gates). Empty = derive from the plugin-data directory. Overrides the deprecated MAYO_WORKSPACE env var; the env remains only as a fallback for standalone gates_check.py / cli.py runs."}

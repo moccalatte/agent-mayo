@@ -1,0 +1,37 @@
+name: mayo-core
+version: "0.3.1"
+manifest_version: 2
+api_version: 1
+license: MIT
+description: >-
+  Thin harness core for the Mayo agent: IDLE-COLLECT-PLAN-EXECUTE-
+  VERIFY-REPORT phase state machine, per-session state store, two-line
+  per-turn context injection, six tools (core_phase, core_task,
+  core_status, core_sync, core_resume, core_proactive), a
+  completion-claim gate, executor composition, cross-session resume,
+  and proactive hit-rate metrics.
+author: "Mayo contributors"
+provides_tools:
+  - core_phase
+  - core_task
+  - core_status
+  - core_sync
+  - core_resume
+  - core_proactive
+provides_hooks:
+  - pre_tool_call
+  - pre_llm_call
+  - on_session_start
+  - post_llm_call
+  - on_session_end
+  - post_tool_call
+  - pre_verify
+  - transform_llm_output
+  - transform_tool_result
+# No profile-config keys: mayo-core reads no ctx.get_config values.
+# Character customization lives in persona.yaml at the profile
+# root (see persona.example.yaml), deliberately outside Hermes
+# config and outside the five profile files (which Mayo never
+# touches). Declared empty on purpose so "no config keys" is a
+# stated contract, not a missing section.
+config_schema: {}

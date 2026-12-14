@@ -1,0 +1,23 @@
+# Pre-commit gates: ruff (check + format), repo gate, secret scan.
+# CI (.github/workflows/lint.yml) runs the same checks plus the tests.
+# Local install: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        args: [--config, ruff.toml]
+      - id: ruff-format
+        args: [--config, ruff.toml, --check]
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.3
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: repo-gate
+        name: repo-gate (README/manifest version drift + oversized files)
+        entry: python3 scripts/repo_gate.py
+        language: system
+        pass_filenames: false
+        always_run: true

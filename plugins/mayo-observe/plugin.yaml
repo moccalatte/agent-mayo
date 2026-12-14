@@ -1,0 +1,33 @@
+name: mayo-observe
+version: "0.3.20"
+manifest_version: 2
+api_version: 1
+description: "Approval policy, session search, and audit log for the Mayo agent: a small JSON policy decision point enforced in pre_tool_call, a redacted hash-chained decision ledger, manual TTL grants, read-only session search with lessons, and an append-only audit log."
+author: "Mayo contributors"
+license: "MIT"
+provides_tools:
+  - observe_policy_list
+  - observe_policy_explain
+  - observe_audit_tail
+  - observe_audit_verify
+  - observe_grant_list
+  - observe_guard_list
+  - observe_status
+  - observe_session_find
+  - observe_session_read
+  - observe_session_timeline
+  - observe_session_lesson_save
+  - observe_session_lesson_list
+  - observe_auditlog_append
+  - observe_auditlog_query
+  - observe_auditlog_anchor_verify
+provides_hooks:
+  - pre_tool_call
+  - post_approval_response
+  - pre_llm_call
+# No profile-config keys: mayo-observe reads no ctx.get_config
+# values. Every switch lives in policy.json next to this file
+# (enabled, auto_approve.enabled, modules, guards), edited by a
+# human, never by the agent. Declared empty on purpose so
+# "no config" is a stated contract, not a missing section.
+config_schema: {}

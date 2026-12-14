@@ -1,0 +1,37 @@
+name: mayo-memory
+version: "0.3.32"
+manifest_version: 2
+api_version: 1
+description: >-
+  Deterministic claim store over a Markdown vault: atomic claims with
+  ADD/SUPERSEDE/MERGE/NOOP/REVISE, FTS5 recall with zero model calls,
+  deterministic dreaming proposals, evidence gate, audit hash-chain.
+  No similarity thresholds.
+author: "Mayo contributors"
+license: MIT
+provides_tools:
+  - memory_remember
+  - memory_recall
+  - memory_supersede
+  - memory_revise
+  - memory_merge
+  - memory_status
+  - memory_dream
+  - memory_adopt
+  - memory_review
+  - memory_pin
+  - memory_rebuild_index
+provides_hooks:
+  - pre_tool_call
+  - on_session_end
+  - pre_llm_call
+  - transform_llm_output
+  - transform_tool_result
+config_schema:
+  vault:
+    type: string
+    default: ""
+    description: >-
+      Path to the Mayo memory vault (e.g. ~/vault/mayo). Empty means
+      the default ~/vault/mayo. Overrides the deprecated MAYO_VAULT
+      environment fallback.

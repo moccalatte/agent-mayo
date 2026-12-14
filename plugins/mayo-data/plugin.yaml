@@ -1,0 +1,47 @@
+name: mayo-data
+version: "0.2.4"
+manifest_version: 2
+api_version: 1
+license: MIT
+description: >-
+  Corpus, mining pipeline, dormant X profile scrape, and the Social Search read end
+  in one plugin: a verbatim post corpus (SQLite, posts + FTS5 + mining_claims)
+  filled automatically from successful mining_collect calls, a collect > synthesize
+  > store > recall pipeline, month-sliced profile scraping into a v2 corpus DB, and
+  data_status plus the _session_id guard hook for the separate mayo-social-search
+  MCP server. Corpus data stays in plugin-data/mayo-corpus/corpus.db; the MCP server
+  is a separate process registered in config.yaml.
+author: "Mayo contributors"
+provides_tools:
+  - data_status
+  - mining_collect
+  - mining_synthesize
+  - mining_store
+  - mining_recall
+  - profile_scrape_plan
+  - profile_scrape_next
+  - profile_scrape_store
+  - profile_scrape_status
+provides_hooks:
+  - post_tool_call
+  - pre_tool_call
+config_schema:
+  modules.corpus: {type: bool, default: true,
+     description: "Verbatim corpus: auto-capture hook from mining_collect into the
+     corpus plus data_status(subsystem=corpus). OFF: hook disabled and
+     data_status(subsystem=corpus) refuses."}
+  modules.profile_scrape: {type: bool, default: true,
+     description: "Month-sliced X profile scrape into the v2 corpus SQLite DB
+     (resumable manifest, tweet-ID dedupe). DORMANT: do not run a large scrape
+     without explicit operator approval."}
+  modules.social: {type: bool, default: true,
+     description: "Social Search read end (anchor, data_status(subsystem=social),
+     _session_id guard hook). OFF does not stop the MCP server, which is registered
+     in the profile config.yaml (mcp_servers); disable it there if needed."}
+  council_gate: {type: bool, default: true,
+     description: "Enforce the council gate in mining_store. OFF = store behaves as
+     before, no verdict check; set off only when the council plugin is disabled."}
+  split_threshold: {type: int, default: 500,
+     description: "A month slice returning at least this many posts is marked capped
+     (assumed truncated) and eligible for splitting in two. Tunable; re-measure
+     after the first live evidence."}
