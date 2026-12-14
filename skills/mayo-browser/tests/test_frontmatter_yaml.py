@@ -35,7 +35,7 @@ try:
 except ImportError:
     print("SKIPPED: PyYAML not installed (CI installs it; "
           "frontmatter YAML validity NOT verified here)")
-    raise SystemExit(0)
+    raise SystemExit(0) from None
 
 SKILLS_DIR = Path(__file__).resolve().parent.parent.parent
 KNOWN_PLATFORMS = {"linux", "macos", "windows", "darwin", "win32"}
