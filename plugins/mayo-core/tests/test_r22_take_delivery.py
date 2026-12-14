@@ -370,7 +370,10 @@ class PluginYamlTest(unittest.TestCase):
     """plugin.yaml register transform_tool_result."""
 
     def test_hook_registered(self):
-        import yaml  # type: ignore[import-untyped]
+        try:
+            import yaml  # type: ignore[import-untyped]
+        except ImportError:
+            self.skipTest("PyYAML not installed (CI installs it)")
 
         data = yaml.safe_load((_PLUGIN_SRC / "plugin.yaml").read_text(encoding="utf-8"))
         self.assertIn("transform_tool_result", data["provides_hooks"])

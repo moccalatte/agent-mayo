@@ -44,7 +44,9 @@ undocumented rules.
    cron entry points and repo tooling in `scripts/`.
 2. Write or update tests first where behaviour changes. Every test
    file is standalone (stdlib `unittest`, temp dirs, no Hermes, no
-   network): `python3 plugins/<plugin>/tests/test_<x>.py`.
+   network; two files use PyYAML when available and skip labelled
+   without it, CI installs it):
+   `python3 plugins/<plugin>/tests/test_<x>.py`.
 3. Bump the plugin version (PATCH for any shipped change; see the
    scheme in [CHANGELOG.md](CHANGELOG.md)) in all four places:
    `plugin.yaml`, the code constant, the plugin README, and the root

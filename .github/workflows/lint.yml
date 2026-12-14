@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install PyYAML (two test files parse YAML for real)
+        run: pip install pyyaml==6.0.2
       - name: Run standalone test suites (stdlib only, no Hermes)
         run: |
           fail=0

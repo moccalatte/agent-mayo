@@ -511,7 +511,9 @@ They are for contributors, and for anyone verifying a Hermes upgrade
 (see [docs/upgrading-hermes.md](docs/upgrading-hermes.md)).
 
 Every test file is standalone (stdlib `unittest`, synthetic package
-loading, temp dirs — no Hermes, no network):
+loading, temp dirs — no Hermes, no network; two files parse YAML
+with PyYAML when available and skip, labelled, without it — CI
+installs PyYAML so they really run there):
 
 ```bash
 python3 plugins/mayo-executor/tests/test_executor.py   # one file

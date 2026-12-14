@@ -5,6 +5,12 @@ file is the set-level record: what changed for someone installing or
 upgrading the whole set, and which Hermes version it was tested
 against.
 
+## v0.1.1 — CI fix
+
+- The first public CI run proved two test files hard-import PyYAML
+  while the test job was stdlib-only. CI now installs pinned PyYAML
+  so they really run; without it they skip, labelled, not as passes.
+
 ## v0.1.0 — first public release
 
 - First public snapshot of the Mayo plugin set (seven plugins, ten

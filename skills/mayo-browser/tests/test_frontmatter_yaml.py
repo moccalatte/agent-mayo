@@ -20,7 +20,8 @@ every SKILL.md under skills/ must parse as real YAML, and a
 platform names (never the string "[linux]"), and must match this
 host (the same startswith rule Hermes applies).
 
-Stdlib + PyYAML (system python has it). Run:
+Stdlib + PyYAML. CI installs PyYAML so this really runs there;
+without it the file exits labelled SKIPPED (not a pass). Run:
     python3 test_frontmatter_yaml.py
 """
 
@@ -29,7 +30,12 @@ import sys
 import unittest
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    print("SKIPPED: PyYAML not installed (CI installs it; "
+          "frontmatter YAML validity NOT verified here)")
+    raise SystemExit(0)
 
 SKILLS_DIR = Path(__file__).resolve().parent.parent.parent
 KNOWN_PLATFORMS = {"linux", "macos", "windows", "darwin", "win32"}
